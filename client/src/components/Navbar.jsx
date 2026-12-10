@@ -549,7 +549,7 @@ export default function Navbar({ activeTemplateTitle = 'Default', onOpenFollowUp
                 <User className="w-3.5 h-3.5" />
               </div>
               <span className="max-w-[210px] truncate text-[#3C2415] font-semibold tracking-tight">
-                {account ? account.username : '23u02133@iiitbhopal.ac.in'}
+                {account ? account.username : 'Not signed in'}
               </span>
             </div>
 

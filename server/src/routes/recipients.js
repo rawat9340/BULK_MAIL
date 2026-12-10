@@ -24,7 +24,7 @@ router.post('/', async (req, res) => {
   try {
     const sheet = await saveRecipientSheet({
       rows,
-      customColumns: Array.isArray(customColumns) ? customColumns : ['FirstName', 'Company'],
+      customColumns: Array.isArray(customColumns) ? customColumns : ['HRName', 'Company', 'RoleName', 'JobLink'],
       userEmail,
       name,
     });
@@ -40,7 +40,7 @@ router.delete('/', async (req, res) => {
   try {
     const cleared = await saveRecipientSheet({
       rows: [],
-      customColumns: ['FirstName', 'Company'],
+      customColumns: ['HRName', 'Company', 'RoleName', 'JobLink'],
       userEmail,
     });
     res.json({ message: 'Recipient sheet cleared', sheet: cleared });

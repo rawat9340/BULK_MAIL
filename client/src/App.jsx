@@ -29,33 +29,16 @@ function ensureAtLeast15Rows(existingRows = [], customColumns = []) {
   return list;
 }
 
-const INITIAL_ROWS = ensureAtLeast15Rows([
-  {
-    rowId: 'row-1',
-    email: 'alex.rivera@example.com',
-    FirstName: 'Alex',
-    Company: 'Acme Corp',
-  },
-  {
-    rowId: 'row-2',
-    email: 'taylor.kim@techstart.io',
-    FirstName: 'Taylor',
-    Company: 'TechStart Inc',
-  },
-  {
-    rowId: 'row-3',
-    email: 'jordan.lee@enterprise.net',
-    FirstName: 'Jordan',
-    Company: 'Enterprise Group',
-  },
-]);
+const DEFAULT_COLUMNS = ['HRName', 'Company', 'RoleName', 'JobLink'];
+
+const INITIAL_ROWS = ensureAtLeast15Rows([], DEFAULT_COLUMNS);
 
 export default function App() {
   const { inProgress, accounts } = useMsal();
   const isAuthenticated = useIsAuthenticated();
   const userEmail = accounts[0]?.username || 'default';
 
-  const [placeholders, setPlaceholders] = useState(['FirstName', 'Company']);
+  const [placeholders, setPlaceholders] = useState(DEFAULT_COLUMNS);
   const [templateSubject, setTemplateSubject] = useState('');
   const [templateBody, setTemplateBody] = useState('');
   const [activeTemplateTitle, setActiveTemplateTitle] = useState(() => {
@@ -131,7 +114,7 @@ export default function App() {
         }
       }
     } catch {}
-    return ['FirstName', 'Company'];
+    return DEFAULT_COLUMNS;
   });
 
   const [rows, setRows] = useState(() => {

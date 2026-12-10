@@ -237,23 +237,16 @@ export function plainToHtml(str = '') {
 const DEFAULT_TEMPLATES = [
   {
     _id: 'default-1',
-    title: 'Outreach',
-    subject: 'Partnership opportunity with {Company}',
-    body: `<p>Hi {FirstName},</p><p>I came across your work at {Company} and was really impressed by your recent projects.</p><p>We help teams scale their workflows, and I would love to connect for 10 minutes this week to share some ideas that could benefit {Company}.</p><p>Are you available for a quick chat?</p><p>Best regards,<br />Your Name</p>`,
+    title: 'Job Application',
+    subject: 'Application for {RoleName} at {Company}',
+    body: '<p>Hi {HRName},</p><p>I came across the {RoleName} opening at {Company} ({JobLink}) and would like to apply.</p><p>I am a student at IIIT Bhopal, and I would be glad to share my resume and any other details you need.</p><p>Thank you for your time.</p><p>Regards,<br>[Your full name]</p>',
     fontFamily: 'Default',
   },
   {
     _id: 'default-2',
     title: 'Follow Up',
-    subject: 'Following up on our conversation, {FirstName}',
-    body: `<p>Hi {FirstName},</p><p>Just wanted to quickly follow up on my previous note regarding {Company}.</p><p>I understand you might be busy, but I'd love to ensure you had a chance to review the details.</p><p>Looking forward to hearing from you,<br />Your Name</p>`,
-    fontFamily: 'Default',
-  },
-  {
-    _id: 'default-3',
-    title: 'Job Offer',
-    subject: 'Offer of Employment: {JobTitle} at {Company}',
-    body: `<p>Dear {FirstName},</p><p>We are thrilled to offer you the position of {JobTitle} at {Company}!</p><p>Your tentative start date is {StartDate}, reporting to {ManagerName}.</p><p>Please review the attached offer letter and let us know if you have any questions.</p><p>Congratulations,<br />HR Team</p>`,
+    subject: 'Following up on my application for {RoleName} at {Company}',
+    body: '<p>Hi {HRName},</p><p>I wrote to you recently about the {RoleName} opening at {Company}. I am still interested in the role and wanted to check whether you need anything else from me.</p><p>Thank you for your time.</p><p>Regards,<br>[Your full name]</p>',
     fontFamily: 'Default',
   },
 ];
@@ -588,7 +581,7 @@ export default function TemplateManager({
     });
 
     if (set.size === 0) {
-      set.add('FirstName');
+      set.add('HRName');
       set.add('Company');
     }
     return Array.from(set);
@@ -698,8 +691,8 @@ export default function TemplateManager({
 
   const handleAddNew = async () => {
     const newTitle = `Template ${templates.length + 1}`;
-    const newSubject = 'New Email Subject {FirstName}';
-    const newBody = `<p>Hi {FirstName},</p><p>Enter your message body here...</p><p>Best,<br />Your Name</p>`;
+    const newSubject = 'Application for {RoleName} at {Company}';
+    const newBody = `<p>Hi {HRName},</p><p>Enter your message body here...</p><p>Regards,<br />[Your full name]</p>`;
 
     let newTmpl = {
       _id: `tmpl-${Date.now()}`,

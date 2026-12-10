@@ -6,6 +6,7 @@ import { Send, RefreshCw, Clock, Zap, XCircle, ListPlus, Calendar } from 'lucide
 import ScheduleModal from './ScheduleModal';
 import toast from 'react-hot-toast';
 import { interpolateTemplate, validateTemplateLogic } from '../utils/templateEngine';
+import { findSendProblem, findSheetProblem } from '../utils/sendCheck';
 
 const DEFAULT_MIN_SEC  = 0;
 const DEFAULT_MAX_SEC  = 180;
@@ -243,6 +244,7 @@ export default function DispatchPanel({
   setJobStatuses,
 }) {
   const { instance, accounts } = useMsal();
+  const senderName = accounts[0]?.name || accounts[0]?.username || 'Me';
 
   const queueRef = useRef([]);
   const [queueCount, setQueueCount] = useState(0);
@@ -594,7 +596,7 @@ export default function DispatchPanel({
               <br /><br />
               <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 20px 0 16px 0;" />
               <div style="font-size: 12px; color: #666; margin-bottom: 12px; line-height: 1.4;">
-                <b>From:</b> Vedant<br />
+                <b>From:</b> ${senderName}<br />
                 <b>Sent:</b> ${originalDate}<br />
                 <b>To:</b> ${task.recipient.email}<br />
                 <b>Subject:</b> ${task.originalSubject || cleanSubject}
@@ -624,7 +626,7 @@ export default function DispatchPanel({
               rec['First Name'] ||
               '';
             const company = rec.Company || rec['Company Name'] || '';
-            const jobTitle = rec.JobTitle || rec.Role || rec['Job Title'] || '';
+            const jobTitle = rec.RoleName || rec.JobTitle || rec.Role || rec['Job Title'] || '';
             const isFollowUpTemplate = Boolean(
               task.isFollowUp ||
               task.isFromVault ||
@@ -738,6 +740,9 @@ export default function DispatchPanel({
       const { tasks, minDelaySec: extMin, maxDelaySec: extMax } = e.detail || {};
       if (!Array.isArray(tasks) || tasks.length === 0) return;
 
+      const problem = findSendProblem(tasks.map(t => ({ body: t.templateBody, recipient: t.recipient })));
+      if (problem) { toast.error(problem, { duration: 8000 }); return; }
+
       let token = null;
       try {
         token = await getToken();
@@ -789,6 +794,9 @@ export default function DispatchPanel({
     if (!logicCheck.valid) {
       return toast.error(`Fix C-Logic syntax before sending: ${logicCheck.errors[0].message}`, { duration: 4500 });
     }
+
+    const problem = findSheetProblem(templateSubject, templateBody, validRows);
+    if (problem) return toast.error(problem, { duration: 8000 });
 
     let accessToken = null;
     const searchParams = new URLSearchParams(window.location.search);
@@ -982,7 +990,7 @@ export default function DispatchPanel({
             <br /><br />
             <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 20px 0 16px 0;" />
             <div style="font-size: 12px; color: #666; margin-bottom: 12px; line-height: 1.4;">
-              <b>From:</b> Vedant<br />
+              <b>From:</b> ${senderName}<br />
               <b>Sent:</b> ${origDate}<br />
               <b>To:</b> ${toEmail}<br />
               <b>Subject:</b> ${item.originalSubject || cleanSubj}
@@ -1440,6 +1448,11 @@ export default function DispatchPanel({
               const logicCheck = validateTemplateLogic(templateSubject, templateBody);
               if (!logicCheck.valid) {
                 toast.error(`Fix C-Logic syntax before scheduling: ${logicCheck.errors[0].message}`, { duration: 4500 });
+                return;
+              }
+              const problem = findSheetProblem(templateSubject, templateBody, selectedValidRows);
+              if (problem) {
+                toast.error(problem, { duration: 8000 });
                 return;
               }
               setIsScheduleModalOpen(true);

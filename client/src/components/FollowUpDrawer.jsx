@@ -45,6 +45,7 @@ import {
 import ScheduleModal from './ScheduleModal';
 import toast from 'react-hot-toast';
 import { interpolateTemplate } from '../utils/templateEngine';
+import { findSendProblem } from '../utils/sendCheck';
 
 function getDisplayRecipientName(item) {
   if (!item) return 'Recruiter';
@@ -114,6 +115,7 @@ export default function FollowUpDrawer({
   onPushToSheet,
 }) {
   const { instance, accounts } = useMsal();
+  const senderName = accounts[0]?.name || accounts[0]?.username || 'Me';
   const [records, setRecords] = useState([]);
   const [stats, setStats] = useState({ total: 0, dueCount: 0, waitingCount: 0, completedCount: 0 });
   const [activeTab, setActiveTab] = useState('due');
@@ -471,12 +473,19 @@ export default function FollowUpDrawer({
         ...r,
         email: r.recipientEmail,
         FirstName: r.recipientName?.split(' ')[0] || r.recipientName || 'there',
+        HRName: r.recipientName || 'there',
         Company: r.company || '',
-        RoleName: r.jobTitle || 'Role',
+        RoleName: r.jobTitle || '',
       }));
   }, [records, selectedIds]);
 
   const handleScheduleFollowUpConfirm = async ({ scheduledItems, stagingJitter, batchInfo, onProgress }) => {
+    const problem = findSendProblem(scheduledItems.map(item => ({
+      body: customComment.trim() || activeFollowUpTemplate?.body,
+      recipient: item,
+    })));
+    if (problem) throw new Error(problem);
+
     let token = await getToken();
     if (!token && isDemoMode()) {
       token = 'mock-demo-token';
@@ -530,7 +539,7 @@ export default function FollowUpDrawer({
           <br /><br />
           <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 20px 0 16px 0;" />
           <div style="font-size: 12px; color: #666; margin-bottom: 12px; line-height: 1.4;">
-            <b>From:</b> Vedant<br />
+            <b>From:</b> ${senderName}<br />
             <b>Sent:</b> ${originalSentDate}<br />
             <b>To:</b> ${toEmail}<br />
             <b>Subject:</b> ${item.subject || cleanSubject}
@@ -633,13 +642,18 @@ export default function FollowUpDrawer({
       recipient: {
         email: item.recipientEmail,
         FirstName: item.recipientName || '',
+        HRName: item.recipientName || '',
         Company: item.company || '',
         Role: item.jobTitle || '',
+        RoleName: item.jobTitle || '',
       },
       templateSubject: activeFollowUpTemplate.subject || 'Following up on our conversation',
       templateBody: activeFollowUpTemplate.body || '<p>Hi {FirstName}, just wanted to follow up...</p>',
       templateTitle: activeFollowUpTemplate.title || 'Follow Up',
     }));
+
+    const problem = findSendProblem(tasks.map(t => ({ body: t.templateBody, recipient: t.recipient })));
+    if (problem) return toast.error(problem, { duration: 8000 });
 
     window.dispatchEvent(
       new CustomEvent('enqueue-external-batch', {
@@ -667,12 +681,17 @@ export default function FollowUpDrawer({
       : item.company ? `opportunities at ${item.company}` : 'my previous note below';
 
     setCustomComment(
-      `${greeting}\n\nJust wanted to quickly follow up on my note below regarding the ${roleRef}. I'd love to connect if you're looking for someone with strong software engineering experience!\n\nLooking forward to hearing from you,\nVedant`
+      `${greeting}\n\nJust wanted to quickly follow up on my note below regarding the ${roleRef}. I'd love to connect if you're looking for someone with strong software engineering experience!\n\nLooking forward to hearing from you,\n${senderName}`
     );
   };
 
   const handleSendSingleFollowUp = async () => {
     if (!composingItem) return;
+    const problem = findSendProblem([{
+      body: customComment,
+      recipient: { ...composingItem, email: composingItem.recipientEmail },
+    }]);
+    if (problem) return toast.error(problem, { duration: 8000 });
     setIsSending(true);
 
     if (typeof window !== 'undefined') {
@@ -711,7 +730,7 @@ export default function FollowUpDrawer({
           <br /><br />
           <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 20px 0 16px 0;" />
           <div style="font-size: 12px; color: #666; margin-bottom: 12px; line-height: 1.4;">
-            <b>From:</b> Vedant<br />
+            <b>From:</b> ${senderName}<br />
             <b>Sent:</b> ${originalSentDate}<br />
             <b>To:</b> ${toEmail}<br />
             <b>Subject:</b> ${composingItem.subject || cleanSubject}

@@ -17,7 +17,8 @@ export default function LoginScreen() {
     import.meta.env.VITE_AZURE_CLIENT_ID ||
     import.meta.env.VITE_MSAL_CLIENT_ID ||
     '';
-  const isConfigured = Boolean(clientId && clientId.trim() && clientId !== 'YOUR_CLIENT_ID_HERE');
+  // A real Application (client) ID is a GUID, so leftover placeholder text counts as not configured.
+  const isConfigured = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(clientId.trim());
 
   const handleLogin = async () => {
     if (!isConfigured) {
@@ -27,7 +28,8 @@ export default function LoginScreen() {
       return;
     }
     try {
-      await instance.loginRedirect(loginRequest);
+      // Always show the account picker so the user chooses which Outlook account sends the mail.
+      await instance.loginRedirect({ ...loginRequest, prompt: 'select_account' });
     } catch (err) {
       console.error(err);
       toast.error(err.message || 'Login failed');

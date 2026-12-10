@@ -1,7 +1,7 @@
 import { findLogicBlocks, resolveField } from './templateEngine';
 
-// Sign-off text from the sample templates that the user has to replace with their own name.
-const UNEDITED_NAME = /\[Your full name\]|\bYour Name\b/;
+// Sample text in the templates that the user has to replace, such as "[Your full name]".
+const SAMPLE_TEXT = /\[(?:Your|Paste)\s[^\][<>]*\]|\bYour Name\b/;
 
 // Text outside [[ ... ]] logic blocks. Those blocks may test for empty fields on purpose.
 function textOutsideLogic(template = '') {
@@ -24,8 +24,9 @@ function missingFields(text, recipient) {
  * Returns an error message, or null when everything is filled in.
  */
 export function findSendProblem(items = [], maxListed = 3) {
-  if (items.some(({ subject, body }) => UNEDITED_NAME.test(`${subject || ''} ${body || ''}`))) {
-    return 'Replace the sample sign-off ("[Your full name]" or "Your Name") with your own name before sending.';
+  for (const { subject, body } of items) {
+    const sample = `${subject || ''} ${body || ''}`.match(SAMPLE_TEXT);
+    if (sample) return `Replace the sample text "${sample[0]}" in the template before sending.`;
   }
 
   const incomplete = items

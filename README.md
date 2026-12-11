@@ -79,6 +79,16 @@ passwords in them: you sign in to Microsoft in the browser each time.
 - **Stop:** double-click **`Stop-Mail-App.bat`**.
 - Logs are written to the `logs\` folder if something goes wrong.
 
+### Start automatically with Windows
+1. Press `Win + R`, type `shell:startup` and press Enter.
+2. In that folder create a shortcut with this target (use your own folder path):
+   ```
+   wscript.exe //nologo "E:\BULK_MAILS\Launch-Mail-App.vbs" /background
+   ```
+
+BulkMail then starts hidden each time you sign in, without opening a browser window.
+To turn this off, delete the shortcut from `shell:startup`.
+
 Or by hand in two terminals:
 ```bat
 cd server && npm start

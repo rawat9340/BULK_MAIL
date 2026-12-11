@@ -36,6 +36,11 @@ If Not IsPortListening(5173) Then
     shell.Run "cmd /c cd /d """ & clientDir & """ && node node_modules\vite\bin\vite.js > """ & logsDir & "\frontend.log"" 2>&1", 0, False
 End If
 
+' Started at Windows sign-in with /background: leave the servers running, open no browser
+If WScript.Arguments.Count > 0 Then
+    If LCase(WScript.Arguments(0)) = "/background" Then WScript.Quit
+End If
+
 ' 3. Wait until Frontend (:5173) is listening (up to 8 seconds), then open dashboard
 Dim attempts
 attempts = 0
